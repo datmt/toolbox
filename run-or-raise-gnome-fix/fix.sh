@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Patch run-or-raise@edvard.cz for GNOME 51.
-#   ./fix-run-or-raise.sh          -> per-user copy in ~/.local/share (run as each affected user)
-#   sudo ./fix-run-or-raise.sh     -> patch /usr/share in place, fixes all users (undone by package update)
+# Install upstream run-or-raise@edvard.cz with GNOME 51 support.
+#   ./fix.sh          -> per-user, ~/.local/share (run as each affected user)
+#   sudo ./fix.sh     -> /usr/share, all users (a distro package may overwrite it)
 set -euo pipefail
 
 uuid=run-or-raise@edvard.cz
-src=/usr/share/gnome-shell/extensions/$uuid
+tag=v49 # first upstream release with the GNOME 51 fix
 
 if [[ $EUID -eq 0 ]]; then
-  dst=$src
+  dst=/usr/share/gnome-shell/extensions/$uuid
 else
   dst=$HOME/.local/share/gnome-shell/extensions/$uuid
-  mkdir -p "$dst"
-  cp -r "$src"/. "$dst"/
-  chmod -R u+w "$dst"
 fi
 
-# 1. declare 51 supported
-grep -q '"51"' "$dst/metadata.json" || sed -i 's/"50"/"50",\n    "51"/' "$dst/metadata.json"
-# 2. Clutter.get_default_backend() removed in GNOME 51
-sed -i 's/Clutter\.get_default_backend()\.get_default_seat()/global.stage.context.get_backend().get_default_seat()/' "$dst/extension.js"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL "https://github.com/CZ-NIC/run-or-raise/archive/refs/tags/$tag.tar.gz" | tar -xz -C "$tmp" --strip-components=1
+glib-compile-schemas "$tmp/schemas"
 
-echo "Patched $dst. Log out and back in, then:"
+mkdir -p "$dst"
+cp -r "$tmp"/{extension.js,prefs.js,convenience.js,metadata.json,shortcuts.default,lib,schemas,LICENSE} "$dst"/
+
+echo "Installed $tag to $dst. Log out and back in, then:"
 echo "  gnome-extensions enable $uuid"
 echo "  gnome-extensions info $uuid   # want State: ACTIVE"

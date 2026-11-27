@@ -2,17 +2,17 @@
 
 Fixes the [run-or-raise](https://github.com/CZ-NIC/run-or-raise) GNOME extension (`run-or-raise@edvard.cz`) on GNOME Shell 51, where it shows as out of date / `State: ERROR`.
 
-It adds `"51"` to `metadata.json` and replaces the removed `Clutter.get_default_backend()` call.
+It installs upstream release v49, which supports GNOME 51. The extension does not need to be installed beforehand.
 
 ## Use
 
-Per user (copies the extension to `~/.local/share/gnome-shell/extensions/` and patches the copy):
+Per user (installs to `~/.local/share/gnome-shell/extensions/`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/datmt/toolbox/main/run-or-raise-gnome-fix/fix.sh | bash
 ```
 
-All users (patches `/usr/share` in place; a package update overwrites it):
+All users (installs to `/usr/share`; a distro package may overwrite it, and an existing per-user copy takes precedence):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/datmt/toolbox/main/run-or-raise-gnome-fix/fix.sh | sudo bash
@@ -25,4 +25,4 @@ gnome-extensions enable run-or-raise@edvard.cz
 gnome-extensions info run-or-raise@edvard.cz   # State: ACTIVE
 ```
 
-Requires the extension package to be installed in `/usr/share/gnome-shell/extensions/`.
+Requires `curl`, `tar` and `glib-compile-schemas` (part of `glib2`).
